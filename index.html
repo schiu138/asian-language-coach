@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#534AB7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Asian Language Coach">
+<meta name="description" content="Japanese, Korean, and Mandarin learning — built for Cantonese speakers.">
+<link rel="manifest" href="manifest.json">
+<title>Asian Language Coach</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4fb;color:#1a1a1a;min-height:100vh;}
+header{background:#534AB7;color:white;padding:16px 20px;position:sticky;top:0;z-index:100;}
+header h1{font-size:20px;font-weight:600;margin-bottom:2px;}
+header p{font-size:12px;opacity:0.8;}
+.controls{padding:12px 16px;background:white;border-bottom:1px solid #e5e5e5;position:sticky;top:72px;z-index:99;}
+.controls input{width:100%;padding:10px 14px;border-radius:10px;border:1px solid #ddd;font-size:15px;margin-bottom:8px;background:#fafafa;}
+.controls input:focus{outline:none;border-color:#534AB7;}
+.tab-row{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto;}
+.tab-btn{padding:7px 14px;border-radius:20px;border:1.5px solid #ddd;background:white;font-size:13px;font-weight:500;cursor:pointer;color:#555;white-space:nowrap;}
+.tab-btn.active{background:#534AB7;color:white;border-color:#534AB7;}
+.lang-row{display:flex;gap:6px;margin-bottom:6px;}
+.lang-btn{padding:5px 14px;border-radius:20px;border:1px solid #ddd;background:white;font-size:12px;cursor:pointer;color:#666;white-space:nowrap;}
+.lang-btn.jp.active{background:#D85A30;color:white;border-color:#D85A30;}
+.lang-btn.kr.active{background:#378ADD;color:white;border-color:#378ADD;}
+.lang-btn.zh.active{background:#1D9E75;color:white;border-color:#1D9E75;}
+.cat-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;}
+.cat-btn{padding:5px 11px;border-radius:20px;border:1px solid #ddd;background:white;font-size:12px;white-space:nowrap;cursor:pointer;color:#666;}
+.cat-btn.active{background:#3C3489;color:white;border-color:#3C3489;}
+.count{padding:8px 16px;font-size:13px;color:#888;}
+.card{background:white;margin:0 12px 10px;border-radius:14px;padding:15px;box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+.card.jp{border-left:4px solid #D85A30;}
+.card.kr{border-left:4px solid #378ADD;}
+.card.zh{border-left:4px solid #1D9E75;}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.main-word{font-size:28px;font-weight:600;margin-bottom:2px;}
+.reading{font-size:14px;color:#666;margin-bottom:6px;}
+.zh-line{font-size:15px;margin-bottom:3px;}
+.eng{font-size:13px;color:#999;margin-bottom:8px;font-style:italic;}
+.cant-line{font-size:13px;padding:6px 10px;background:#f8f4ff;border-radius:8px;margin-bottom:6px;color:#3C3489;}
+.sim{font-size:12px;color:#1D9E75;margin-bottom:4px;}
+.cat-badge{font-size:11px;padding:2px 8px;border-radius:20px;background:#f0f0f0;color:#666;display:inline-block;margin-bottom:6px;}
+.lang-badge{font-size:11px;padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:6px;margin-left:4px;}
+.lang-badge.jp{background:#faeee8;color:#993C1D;}
+.lang-badge.kr{background:#e6f1fb;color:#185FA5;}
+.lang-badge.zh{background:#e1f5ee;color:#0F6E56;}
+.spk-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.spk-btn{background:#f5f4fb;border:1px solid #e0dff5;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px;color:#534AB7;}
+.spk-btn:active{background:#e0dff5;}
+.phrase-jp{font-size:16px;font-weight:600;margin-bottom:3px;}
+.phrase-reading{font-size:12px;color:#888;margin-bottom:4px;}
+.phrase-zh{font-size:14px;color:#444;margin-bottom:3px;}
+.phrase-eng{font-size:13px;color:#999;font-style:italic;margin-bottom:6px;}
+.phrase-note{font-size:12px;color:#1D9E75;font-style:italic;}
+.str-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle;}
+.str-strong .str-dot{background:#1D9E75;}
+.str-good .str-dot{background:#378ADD;}
+.str-okay .str-dot{background:#BA7517;}
+.str-label{font-size:11px;color:#888;vertical-align:middle;}
+
+/* QUIZ */
+.quiz-wrap{padding:16px;}
+.quiz-card{background:white;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+.quiz-lang-sel{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.quiz-lang-btn{padding:8px 18px;border-radius:20px;border:1.5px solid #ddd;background:white;font-size:14px;cursor:pointer;color:#555;}
+.quiz-lang-btn.active{background:#534AB7;color:white;border-color:#534AB7;}
+.quiz-question{font-size:22px;font-weight:600;text-align:center;margin:16px 0;min-height:60px;display:flex;align-items:center;justify-content:center;}
+.quiz-hint{font-size:14px;color:#888;text-align:center;margin-bottom:16px;}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.quiz-opt{padding:14px 10px;border-radius:12px;border:1.5px solid #ddd;background:white;font-size:15px;cursor:pointer;text-align:center;line-height:1.3;}
+.quiz-opt:active{background:#f5f4fb;}
+.quiz-opt.correct{background:#e1f5ee;border-color:#1D9E75;color:#085041;}
+.quiz-opt.wrong{background:#fff5f5;border-color:#E24B4A;color:#A32D2D;}
+.quiz-result{text-align:center;font-size:16px;padding:12px;border-radius:10px;margin-bottom:12px;}
+.quiz-result.correct{background:#e1f5ee;color:#085041;}
+.quiz-result.wrong{background:#fff5f5;color:#A32D2D;}
+.quiz-stats{display:flex;gap:12px;justify-content:center;margin-bottom:16px;}
+.stat-box{background:#f5f4fb;border-radius:10px;padding:10px 18px;text-align:center;}
+.stat-num{font-size:22px;font-weight:600;color:#534AB7;}
+.stat-label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.04em;}
+.next-btn{width:100%;padding:14px;border-radius:12px;background:#534AB7;color:white;border:none;font-size:16px;font-weight:500;cursor:pointer;}
+.next-btn:active{background:#3C3489;}
+.quiz-mode-sel{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.quiz-mode-btn{padding:6px 14px;border-radius:20px;border:1px solid #ddd;background:white;font-size:12px;cursor:pointer;color:#666;}
+.quiz-mode-btn.active{background:#534AB7;color:white;border-color:#534AB7;}
+.empty{text-align:center;padding:60px 20px;color:#aaa;}
+</style>
+</head>
+<body>
+<header>
+  <h1>Asian Language Coach</h1>
+  <p>Japanese · Korean · Mandarin — for Cantonese speakers</p>
+</header>
+<div class="controls" id="mainControls">
+  <input type="search" id="q" placeholder="Search words, readings, meanings..." oninput="render()">
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="setTab('cognates')">Cognates</button>
+    <button class="tab-btn" onclick="setTab('words')">Core Words</button>
+    <button class="tab-btn" onclick="setTab('phrases')">Phrases</button>
+    <button class="tab-btn" onclick="setTab('quiz')">Quiz</button>
+  </div>
+  <div class="lang-row" id="langRow">
+    <button class="lang-btn jp active" onclick="setLang('jp')">🇯🇵 Japanese</button>
+    <button class="lang-btn kr active" onclick="setLang('kr')">🇰🇷 Korean</button>
+    <button class="lang-btn zh active" onclick="setLang('zh')">🇨🇳 Mandarin</button>
+  </div>
+  <div class="cat-row" id="cats"></div>
+</div>
+<div class="count" id="cnt"></div>
+<div id="main"></div>
+<script>
+const COGNATES={
+jp:[
+  {zh:"茶",main:"茶",read:"cha",cant:"chaa",mand:"chá",en:"tea",cat:"food",str:"strong",note:"Perfect match across all three — same sound, same character"},
+  {zh:"米",main:"米",read:"mai/bei",cant:"mai",mand:"mǐ",en:"rice (uncooked)",cat:"food",str:"strong",note:"米=mai, same in Japanese and Cantonese"},
+  {zh:"糖",main:"糖",read:"tou",cant:"tong",mand:"táng",en:"sugar",cat:"food",str:"strong",note:"糖: Cant tong / JP tou — very close"},
+  {zh:"水",main:"水",read:"sui",cant:"seui",mand:"shuǐ",en:"water",cat:"nature",str:"strong",note:"水=sui≈seui, almost identical in compound words"},
+  {zh:"山",main:"山",read:"san",cant:"saan",mand:"shān",en:"mountain",cat:"nature",str:"strong",note:"山=san≈saan — nearly perfect"},
+  {zh:"金",main:"金",read:"kin",cant:"gam",mand:"jīn",en:"gold/metal",cat:"nature",str:"strong",note:"金=kin≈gam/jin, all very close"},
+  {zh:"海",main:"海",read:"kai",cant:"hoi",mand:"hǎi",en:"sea/ocean",cat:"nature",str:"strong",note:"海=kai≈hoi/hai — same vowel core"},
+  {zh:"風",main:"風",read:"fuu",cant:"fung",mand:"fēng",en:"wind",cat:"nature",str:"strong",note:"風=fu≈fung/feng — clear f sound throughout"},
+  {zh:"愛",main:"愛",read:"ai",cant:"oi",mand:"ài",en:"love",cat:"feelings",str:"strong",note:"愛=ai≈oi/ài — virtually the same vowel"},
+  {zh:"心",main:"心",read:"shin",cant:"sam",mand:"xīn",en:"heart/mind",cat:"body",str:"strong",note:"心=shin≈sam/xin — clear nasal similarity"},
+  {zh:"口",main:"口",read:"kou",cant:"hau",mand:"kǒu",en:"mouth",cat:"body",str:"strong",note:"口=kou≈hau/kou — nearly same"},
+  {zh:"手",main:"手",read:"shu",cant:"sau",mand:"shǒu",en:"hand",cat:"body",str:"strong",note:"手=shu≈sau/shou — obvious match"},
+  {zh:"頭",main:"頭",read:"tou",cant:"tau",mand:"tóu",en:"head",cat:"body",str:"strong",note:"頭=tou≈tau/tou — almost identical"},
+  {zh:"眼",main:"眼",read:"gan",cant:"ngaan",mand:"yǎn",en:"eye",cat:"body",str:"strong",note:"眼=gan≈ngaan/yan — very close"},
+  {zh:"分",main:"分",read:"fun",cant:"fan",mand:"fēn",en:"minute",cat:"time",str:"strong",note:"分=fun≈fan/fen — near identical"},
+  {zh:"年",main:"年",read:"nen",cant:"nin",mand:"nián",en:"year",cat:"time",str:"strong",note:"年=nen≈nin/nian — very close"},
+  {zh:"夜",main:"夜",read:"ya",cant:"ye",mand:"yè",en:"night",cat:"time",str:"strong",note:"夜=ya≈ye/ye — same vowel"},
+  {zh:"讀",main:"読む",read:"doku",cant:"duhk",mand:"dú",en:"to read",cat:"actions",str:"strong",note:"讀=doku≈duhk/du — k-ending preserved"},
+  {zh:"書",main:"書",read:"sho",cant:"syu",mand:"shū",en:"book/write",cat:"actions",str:"strong",note:"書=sho≈syu/shu — obvious"},
+  {zh:"電",main:"電",read:"den",cant:"dihn",mand:"diàn",en:"electricity",cat:"modern",str:"strong",note:"電=den≈dihn/dian — very close"},
+  {zh:"花",main:"花",read:"ka",cant:"faa",mand:"huā",en:"flower",cat:"nature",str:"good",note:"花=ka≈faa/hua — f/h/k shift is small"},
+  {zh:"火",main:"火",read:"ka",cant:"fo",mand:"huǒ",en:"fire",cat:"nature",str:"good",note:"火 ka reading≈fo/huǒ"},
+  {zh:"耳",main:"耳",read:"ji",cant:"yi",mand:"ěr",en:"ear",cat:"body",str:"good",note:"耳=ji≈yi — soft consonant shift only"},
+  {zh:"足",main:"足",read:"soku",cant:"juk",mand:"zú",en:"foot/leg",cat:"body",str:"good",note:"足: Cant juk / JP soku — k ending preserved"},
+  {zh:"國",main:"国",read:"koku",cant:"gwok",mand:"guó",en:"country",cat:"society",str:"strong",note:"國=koku≈gwok/guo — k-ending preserved"},
+  {zh:"文化",main:"文化",read:"bunka",cant:"man faa",mand:"wénhuà",en:"culture",cat:"society",str:"good",note:"文=bun≈man/wen; 化=ka≈faa/hua"},
+],
+kr:[
+  {zh:"茶",main:"차",read:"cha",cant:"chaa",mand:"chá",en:"tea",cat:"food",str:"strong",note:"Perfect match — same sound in all four languages"},
+  {zh:"米",main:"미",read:"mi",cant:"mai",mand:"mǐ",en:"rice (grain)",cat:"food",str:"strong",note:"米=mi≈mai/mi — same vowel"},
+  {zh:"肉",main:"육",read:"yuk",cant:"yuhk",mand:"ròu",en:"meat",cat:"food",str:"strong",note:"肉=yuk≈yuhk — Cantonese and Korean near identical"},
+  {zh:"藥",main:"약",read:"yak",cant:"yeuhk",mand:"yào",en:"medicine",cat:"health",str:"strong",note:"藥=yak≈yeuhk — Cantonese and Korean near identical"},
+  {zh:"讀",main:"독",read:"dok",cant:"duhk",mand:"dú",en:"to read",cat:"actions",str:"strong",note:"讀=dok≈duhk — Cantonese and Korean near identical"},
+  {zh:"足",main:"족",read:"jok",cant:"juk",mand:"zú",en:"foot",cat:"body",str:"strong",note:"足=jok≈juk — nearly identical"},
+  {zh:"山",main:"산",read:"san",cant:"saan",mand:"shān",en:"mountain",cat:"nature",str:"strong",note:"山=san≈saan — almost identical"},
+  {zh:"風",main:"풍",read:"pung",cant:"fung",mand:"fēng",en:"wind",cat:"nature",str:"strong",note:"風=pung≈fung/feng — nearly identical"},
+  {zh:"花",main:"화",read:"hwa",cant:"faa",mand:"huā",en:"flower",cat:"nature",str:"strong",note:"花=hwa≈faa/hua — same vowel core"},
+  {zh:"火",main:"화",read:"hwa",cant:"fo",mand:"huǒ",en:"fire",cat:"nature",str:"strong",note:"火=hwa≈fo/huo — same vowel core"},
+  {zh:"海",main:"해",read:"hae",cant:"hoi",mand:"hǎi",en:"sea",cat:"nature",str:"strong",note:"海=hae≈hoi/hai — same h+vowel"},
+  {zh:"江",main:"강",read:"gang",cant:"gong",mand:"jiāng",en:"river",cat:"nature",str:"strong",note:"江=gang≈gong — very close"},
+  {zh:"林",main:"림",read:"rim",cant:"lam",mand:"lín",en:"forest",cat:"nature",str:"strong",note:"林=rim≈lam/lin — l+m preserved"},
+  {zh:"愛",main:"애",read:"ae",cant:"oi",mand:"ài",en:"love",cat:"feelings",str:"strong",note:"愛=ae≈oi/ai — same vowel sound"},
+  {zh:"心",main:"심",read:"sim",cant:"sam",mand:"xīn",en:"heart",cat:"body",str:"strong",note:"心=sim≈sam/xin — s+m core, very close"},
+  {zh:"耳",main:"이",read:"i",cant:"yi",mand:"ěr",en:"ear",cat:"body",str:"strong",note:"耳=i≈yi — essentially the same sound"},
+  {zh:"眼",main:"안",read:"an",cant:"ngaan",mand:"yǎn",en:"eye",cat:"body",str:"good",note:"眼=an≈ngaan/yan — vowel core same"},
+  {zh:"國",main:"국",read:"guk",cant:"gwok",mand:"guó",en:"country",cat:"society",str:"strong",note:"國=guk≈gwok/guo — k ending preserved"},
+  {zh:"電話",main:"전화",read:"jeonhwa",cant:"dihn waa",mand:"diànhuà",en:"telephone",cat:"modern",str:"good",note:"電話: jeonhwa≈dihn waa/dianhua — recognizable"},
+  {zh:"銀行",main:"은행",read:"eunhaeng",cant:"ngan hong",mand:"yínháng",en:"bank",cat:"modern",str:"good",note:"銀=eun≈ngan/yin; 行=haeng≈hong/hang"},
+  {zh:"文化",main:"문화",read:"munhwa",cant:"man faa",mand:"wénhuà",en:"culture",cat:"society",str:"good",note:"文=mun≈man/wen; 化=hwa≈faa/hua"},
+  {zh:"歷史",main:"역사",read:"yeoksa",cant:"lik si",mand:"lìshǐ",en:"history",cat:"society",str:"good",note:"歷=yeok≈lik/li; 史=sa≈si"},
+],
+zh:[
+  {zh:"你好",main:"你好",read:"nǐ hǎo",cant:"nei hou",mand:"nǐ hǎo",en:"hello",cat:"basics",str:"strong",note:"你=nei/ni — very close; 好=hou/hao — same vowel"},
+  {zh:"謝謝",main:"謝謝",read:"xiè xiè",cant:"doh jeh",mand:"xiè xiè",en:"thank you",cat:"basics",str:"okay",note:"Mandarin xiexie vs Cantonese doh jeh — different but characters same"},
+  {zh:"是",main:"是",read:"shì",cant:"hai",mand:"shì",en:"yes/is",cat:"basics",str:"good",note:"是: Cant hai / Mand shi — same character, review the shi sound"},
+  {zh:"不",main:"不",read:"bù",cant:"bat",mand:"bù",en:"no/not",cat:"basics",str:"good",note:"不: Cant bat / Mand bu — same negation character"},
+  {zh:"我",main:"我",read:"wǒ",cant:"ngo",mand:"wǒ",en:"I/me",cat:"pronouns",str:"good",note:"我: Cant ngo / Mand wo — same character, close sound"},
+  {zh:"你",main:"你",read:"nǐ",cant:"nei",mand:"nǐ",en:"you",cat:"pronouns",str:"strong",note:"你: Cant nei / Mand ni — very similar"},
+  {zh:"他",main:"他",read:"tā",cant:"ta",mand:"tā",en:"he/him",cat:"pronouns",str:"strong",note:"他: nearly identical in both"},
+  {zh:"好",main:"好",read:"hǎo",cant:"hou",mand:"hǎo",en:"good",cat:"basics",str:"strong",note:"好: Cant hou / Mand hao — same vowel core"},
+  {zh:"大",main:"大",read:"dà",cant:"daai",mand:"dà",en:"big",cat:"adjectives",str:"good",note:"大: Cant daai / Mand da — same initial consonant"},
+  {zh:"小",main:"小",read:"xiǎo",cant:"siu",mand:"xiǎo",en:"small",cat:"adjectives",str:"good",note:"小: Cant siu / Mand xiao — same vowel"},
+  {zh:"人",main:"人",read:"rén",cant:"yan",mand:"rén",en:"person",cat:"people",str:"good",note:"人: Cant yan / Mand ren — review the r sound in Mandarin"},
+  {zh:"水",main:"水",read:"shuǐ",cant:"seui",mand:"shuǐ",en:"water",cat:"nature",str:"strong",note:"水: seui/shui — very close, great anchor word"},
+  {zh:"山",main:"山",read:"shān",cant:"saan",mand:"shān",en:"mountain",cat:"nature",str:"strong",note:"山: saan/shan — near identical"},
+  {zh:"天",main:"天",read:"tiān",cant:"tin",mand:"tiān",en:"sky/heaven",cat:"nature",str:"strong",note:"天: Cant tin / Mand tian — same root"},
+  {zh:"吃",main:"吃",read:"chī",cant:"sihk",mand:"chī",en:"to eat",cat:"actions",str:"okay",note:"吃 in Mand vs 食 in Cant — different character but same concept"},
+  {zh:"喝",main:"喝",read:"hē",cant:"yam",mand:"hē",en:"to drink",cat:"actions",str:"okay",note:"喝 Mand vs 飲 Cant — key vocabulary difference to remember"},
+  {zh:"去",main:"去",read:"qù",cant:"heui",mand:"qù",en:"to go",cat:"actions",str:"good",note:"去: Cant heui / Mand qu — same character, review q sound"},
+  {zh:"來",main:"来",read:"lái",cant:"lai",mand:"lái",en:"to come",cat:"actions",str:"strong",note:"來: Cant lai / Mand lai — nearly identical!"},
+  {zh:"錢",main:"钱",read:"qián",cant:"chin",mand:"qián",en:"money",cat:"modern",str:"good",note:"錢: Cant chin / Mand qian — close"},
+  {zh:"電話",main:"电话",read:"diànhuà",cant:"dihn waa",mand:"diànhuà",en:"telephone",cat:"modern",str:"strong",note:"電話: dihn waa / dianhua — very recognizable"},
+]};
+
+const WORDS={
+jp:[
+  {w:"私",r:"わたし",zh:"我",en:"I/me",cat:"pronouns",jlpt:"N5"},
+  {w:"あなた",r:"あなた",zh:"你",en:"you",cat:"pronouns",jlpt:"N5"},
+  {w:"彼",r:"かれ",zh:"他",en:"he",cat:"pronouns",jlpt:"N5"},
+  {w:"彼女",r:"かのじょ",zh:"她",en:"she",cat:"pronouns",jlpt:"N5"},
+  {w:"これ",r:"これ",zh:"這個",en:"this",cat:"pronouns",jlpt:"N5"},
+  {w:"それ",r:"それ",zh:"那個",en:"that",cat:"pronouns",jlpt:"N5"},
+  {w:"何",r:"なに",zh:"什麼",en:"what",cat:"pronouns",jlpt:"N5"},
+  {w:"誰",r:"だれ",zh:"誰",en:"who",cat:"pronouns",jlpt:"N5"},
+  {w:"どこ",r:"どこ",zh:"哪裡",en:"where",cat:"pronouns",jlpt:"N5"},
+  {w:"いつ",r:"いつ",zh:"什麼時候",en:"when",cat:"pronouns",jlpt:"N5"},
+  {w:"一",r:"いち",zh:"一",en:"one",cat:"numbers",jlpt:"N5"},
+  {w:"二",r:"に",zh:"二",en:"two",cat:"numbers",jlpt:"N5"},
+  {w:"三",r:"さん",zh:"三",en:"three",cat:"numbers",jlpt:"N5"},
+  {w:"四",r:"よん",zh:"四",en:"four",cat:"numbers",jlpt:"N5"},
+  {w:"五",r:"ご",zh:"五",en:"five",cat:"numbers",jlpt:"N5"},
+  {w:"六",r:"ろく",zh:"六",en:"six",cat:"numbers",jlpt:"N5"},
+  {w:"七",r:"なな",zh:"七",en:"seven",cat:"numbers",jlpt:"N5"},
+  {w:"八",r:"はち",zh:"八",en:"eight",cat:"numbers",jlpt:"N5"},
+  {w:"九",r:"きゅう",zh:"九",en:"nine",cat:"numbers",jlpt:"N5"},
+  {w:"十",r:"じゅう",zh:"十",en:"ten",cat:"numbers",jlpt:"N5"},
+  {w:"百",r:"ひゃく",zh:"百",en:"hundred",cat:"numbers",jlpt:"N5"},
+  {w:"千",r:"せん",zh:"千",en:"thousand",cat:"numbers",jlpt:"N5"},
+  {w:"今日",r:"きょう",zh:"今天",en:"today",cat:"time",jlpt:"N5"},
+  {w:"明日",r:"あした",zh:"明天",en:"tomorrow",cat:"time",jlpt:"N5"},
+  {w:"昨日",r:"きのう",zh:"昨天",en:"yesterday",cat:"time",jlpt:"N5"},
+  {w:"今",r:"いま",zh:"現在",en:"now",cat:"time",jlpt:"N5"},
+  {w:"朝",r:"あさ",zh:"早上",en:"morning",cat:"time",jlpt:"N5"},
+  {w:"昼",r:"ひる",zh:"中午",en:"noon",cat:"time",jlpt:"N5"},
+  {w:"夜",r:"よる",zh:"晚上",en:"night",cat:"time",jlpt:"N5"},
+  {w:"年",r:"とし",zh:"年",en:"year",cat:"time",jlpt:"N5"},
+  {w:"月",r:"つき",zh:"月",en:"month/moon",cat:"time",jlpt:"N5"},
+  {w:"水",r:"みず",zh:"水",en:"water",cat:"nature",jlpt:"N5"},
+  {w:"火",r:"ひ",zh:"火",en:"fire",cat:"nature",jlpt:"N5"},
+  {w:"山",r:"やま",zh:"山",en:"mountain",cat:"nature",jlpt:"N5"},
+  {w:"川",r:"かわ",zh:"河",en:"river",cat:"nature",jlpt:"N5"},
+  {w:"海",r:"うみ",zh:"海",en:"sea",cat:"nature",jlpt:"N5"},
+  {w:"空",r:"そら",zh:"天空",en:"sky",cat:"nature",jlpt:"N5"},
+  {w:"花",r:"はな",zh:"花",en:"flower",cat:"nature",jlpt:"N5"},
+  {w:"木",r:"き",zh:"樹",en:"tree",cat:"nature",jlpt:"N5"},
+  {w:"雨",r:"あめ",zh:"雨",en:"rain",cat:"nature",jlpt:"N5"},
+  {w:"雪",r:"ゆき",zh:"雪",en:"snow",cat:"nature",jlpt:"N5"},
+  {w:"風",r:"かぜ",zh:"風",en:"wind",cat:"nature",jlpt:"N5"},
+  {w:"犬",r:"いぬ",zh:"狗",en:"dog",cat:"animals",jlpt:"N5"},
+  {w:"猫",r:"ねこ",zh:"貓",en:"cat",cat:"animals",jlpt:"N5"},
+  {w:"魚",r:"さかな",zh:"魚",en:"fish",cat:"animals",jlpt:"N5"},
+  {w:"鳥",r:"とり",zh:"鳥",en:"bird",cat:"animals",jlpt:"N5"},
+  {w:"食べる",r:"たべる",zh:"吃",en:"to eat",cat:"verbs",jlpt:"N5"},
+  {w:"飲む",r:"のむ",zh:"喝",en:"to drink",cat:"verbs",jlpt:"N5"},
+  {w:"見る",r:"みる",zh:"看",en:"to see",cat:"verbs",jlpt:"N5"},
+  {w:"聞く",r:"きく",zh:"聽",en:"to listen",cat:"verbs",jlpt:"N5"},
+  {w:"話す",r:"はなす",zh:"說話",en:"to speak",cat:"verbs",jlpt:"N5"},
+  {w:"書く",r:"かく",zh:"寫",en:"to write",cat:"verbs",jlpt:"N5"},
+  {w:"読む",r:"よむ",zh:"讀",en:"to read",cat:"verbs",jlpt:"N5"},
+  {w:"行く",r:"いく",zh:"去",en:"to go",cat:"verbs",jlpt:"N5"},
+  {w:"来る",r:"くる",zh:"來",en:"to come",cat:"verbs",jlpt:"N5"},
+  {w:"買う",r:"かう",zh:"買",en:"to buy",cat:"verbs",jlpt:"N5"},
+  {w:"使う",r:"つかう",zh:"使用",en:"to use",cat:"verbs",jlpt:"N5"},
+  {w:"作る",r:"つくる",zh:"製作",en:"to make",cat:"verbs",jlpt:"N5"},
+  {w:"起きる",r:"おきる",zh:"起床",en:"to wake up",cat:"verbs",jlpt:"N5"},
+  {w:"寝る",r:"ねる",zh:"睡覺",en:"to sleep",cat:"verbs",jlpt:"N5"},
+  {w:"大きい",r:"おおきい",zh:"大",en:"big",cat:"adjectives",jlpt:"N5"},
+  {w:"小さい",r:"ちいさい",zh:"小",en:"small",cat:"adjectives",jlpt:"N5"},
+  {w:"高い",r:"たかい",zh:"高/貴",en:"tall/expensive",cat:"adjectives",jlpt:"N5"},
+  {w:"新しい",r:"あたらしい",zh:"新",en:"new",cat:"adjectives",jlpt:"N5"},
+  {w:"古い",r:"ふるい",zh:"舊",en:"old",cat:"adjectives",jlpt:"N5"},
+  {w:"良い",r:"いい",zh:"好",en:"good",cat:"adjectives",jlpt:"N5"},
+  {w:"悪い",r:"わるい",zh:"壞",en:"bad",cat:"adjectives",jlpt:"N5"},
+  {w:"暑い",r:"あつい",zh:"熱",en:"hot",cat:"adjectives",jlpt:"N5"},
+  {w:"寒い",r:"さむい",zh:"冷",en:"cold",cat:"adjectives",jlpt:"N5"},
+  {w:"難しい",r:"むずかしい",zh:"難",en:"difficult",cat:"adjectives",jlpt:"N5"},
+  {w:"楽しい",r:"たのしい",zh:"開心",en:"fun",cat:"adjectives",jlpt:"N5"},
+  {w:"人",r:"ひと",zh:"人",en:"person",cat:"people",jlpt:"N5"},
+  {w:"子供",r:"こども",zh:"孩子",en:"child",cat:"people",jlpt:"N5"},
+  {w:"父",r:"ちち",zh:"父親",en:"father",cat:"people",jlpt:"N5"},
+  {w:"母",r:"はは",zh:"母親",en:"mother",cat:"people",jlpt:"N5"},
+  {w:"友達",r:"ともだち",zh:"朋友",en:"friend",cat:"people",jlpt:"N5"},
+  {w:"先生",r:"せんせい",zh:"老師",en:"teacher",cat:"people",jlpt:"N5"},
+  {w:"学生",r:"がくせい",zh:"學生",en:"student",cat:"people",jlpt:"N5"},
+  {w:"家",r:"いえ",zh:"家",en:"home",cat:"places",jlpt:"N5"},
+  {w:"学校",r:"がっこう",zh:"學校",en:"school",cat:"places",jlpt:"N5"},
+  {w:"病院",r:"びょういん",zh:"醫院",en:"hospital",cat:"places",jlpt:"N5"},
+  {w:"駅",r:"えき",zh:"車站",en:"station",cat:"places",jlpt:"N5"},
+  {w:"店",r:"みせ",zh:"店",en:"shop",cat:"places",jlpt:"N5"},
+  {w:"ご飯",r:"ごはん",zh:"飯",en:"rice/meal",cat:"food",jlpt:"N5"},
+  {w:"肉",r:"にく",zh:"肉",en:"meat",cat:"food",jlpt:"N5"},
+  {w:"野菜",r:"やさい",zh:"蔬菜",en:"vegetables",cat:"food",jlpt:"N5"},
+  {w:"お茶",r:"おちゃ",zh:"茶",en:"tea",cat:"food",jlpt:"N5"},
+  {w:"目",r:"め",zh:"眼睛",en:"eye",cat:"body",jlpt:"N5"},
+  {w:"耳",r:"みみ",zh:"耳朵",en:"ear",cat:"body",jlpt:"N5"},
+  {w:"口",r:"くち",zh:"嘴巴",en:"mouth",cat:"body",jlpt:"N5"},
+  {w:"手",r:"て",zh:"手",en:"hand",cat:"body",jlpt:"N5"},
+  {w:"足",r:"あし",zh:"腳",en:"foot/leg",cat:"body",jlpt:"N5"},
+  {w:"頭",r:"あたま",zh:"頭",en:"head",cat:"body",jlpt:"N5"},
+  {w:"働く",r:"はたらく",zh:"工作",en:"to work",cat:"verbs",jlpt:"N4"},
+  {w:"勉強する",r:"べんきょうする",zh:"學習",en:"to study",cat:"verbs",jlpt:"N4"},
+  {w:"教える",r:"おしえる",zh:"教",en:"to teach",cat:"verbs",jlpt:"N4"},
+  {w:"忘れる",r:"わすれる",zh:"忘記",en:"to forget",cat:"verbs",jlpt:"N4"},
+  {w:"始める",r:"はじめる",zh:"開始",en:"to begin",cat:"verbs",jlpt:"N4"},
+  {w:"笑う",r:"わらう",zh:"笑",en:"to laugh",cat:"verbs",jlpt:"N4"},
+  {w:"泣く",r:"なく",zh:"哭",en:"to cry",cat:"verbs",jlpt:"N4"},
+  {w:"走る",r:"はしる",zh:"跑",en:"to run",cat:"verbs",jlpt:"N4"},
+  {w:"社会",r:"しゃかい",zh:"社會",en:"society",cat:"society",jlpt:"N4"},
+  {w:"経済",r:"けいざい",zh:"經濟",en:"economy",cat:"society",jlpt:"N4"},
+  {w:"文化",r:"ぶんか",zh:"文化",en:"culture",cat:"society",jlpt:"N4"},
+  {w:"歴史",r:"れきし",zh:"歷史",en:"history",cat:"society",jlpt:"N4"},
+  {w:"科学",r:"かがく",zh:"科學",en:"science",cat:"society",jlpt:"N4"},
+  {w:"音楽",r:"おんがく",zh:"音樂",en:"music",cat:"arts",jlpt:"N4"},
+  {w:"映画",r:"えいが",zh:"電影",en:"movie",cat:"arts",jlpt:"N4"},
+  {w:"旅行",r:"りょこう",zh:"旅行",en:"travel",cat:"arts",jlpt:"N4"},
+  {w:"愛",r:"あい",zh:"愛",en:"love",cat:"feelings",jlpt:"N4"},
+  {w:"幸せ",r:"しあわせ",zh:"幸福",en:"happiness",cat:"feelings",jlpt:"N4"},
+  {w:"夢",r:"ゆめ",zh:"夢想",en:"dream",cat:"feelings",jlpt:"N4"},
+],
+kr:[
+  {w:"나",r:"na",zh:"我",en:"I/me",cat:"pronouns",topik:"1"},
+  {w:"너",r:"neo",zh:"你(非正式)",en:"you (casual)",cat:"pronouns",topik:"1"},
+  {w:"그",r:"geu",zh:"他",en:"he",cat:"pronouns",topik:"1"},
+  {w:"그녀",r:"geunyeo",zh:"她",en:"she",cat:"pronouns",topik:"1"},
+  {w:"우리",r:"uri",zh:"我們",en:"we/us",cat:"pronouns",topik:"1"},
+  {w:"이것",r:"igeot",zh:"這個",en:"this",cat:"pronouns",topik:"1"},
+  {w:"뭐",r:"mwo",zh:"什麼",en:"what",cat:"pronouns",topik:"1"},
+  {w:"일",r:"il",zh:"一",en:"one",cat:"numbers",topik:"1"},
+  {w:"이",r:"i",zh:"二",en:"two",cat:"numbers",topik:"1"},
+  {w:"삼",r:"sam",zh:"三",en:"three",cat:"numbers",topik:"1"},
+  {w:"사",r:"sa",zh:"四",en:"four",cat:"numbers",topik:"1"},
+  {w:"오",r:"o",zh:"五",en:"five",cat:"numbers",topik:"1"},
+  {w:"육",r:"yuk",zh:"六",en:"six",cat:"numbers",topik:"1"},
+  {w:"칠",r:"chil",zh:"七",en:"seven",cat:"numbers",topik:"1"},
+  {w:"팔",r:"pal",zh:"八",en:"eight",cat:"numbers",topik:"1"},
+  {w:"구",r:"gu",zh:"九",en:"nine",cat:"numbers",topik:"1"},
+  {w:"십",r:"sip",zh:"十",en:"ten",cat:"numbers",topik:"1"},
+  {w:"오늘",r:"oneul",zh:"今天",en:"today",cat:"time",topik:"1"},
+  {w:"내일",r:"naeil",zh:"明天",en:"tomorrow",cat:"time",topik:"1"},
+  {w:"어제",r:"eoje",zh:"昨天",en:"yesterday",cat:"time",topik:"1"},
+  {w:"지금",r:"jigeum",zh:"現在",en:"now",cat:"time",topik:"1"},
+  {w:"아침",r:"achim",zh:"早上",en:"morning",cat:"time",topik:"1"},
+  {w:"저녁",r:"jeonyeok",zh:"晚上",en:"evening",cat:"time",topik:"1"},
+  {w:"년",r:"nyeon",zh:"年",en:"year",cat:"time",topik:"1"},
+  {w:"월",r:"wol",zh:"月",en:"month",cat:"time",topik:"1"},
+  {w:"물",r:"mul",zh:"水",en:"water",cat:"nature",topik:"1"},
+  {w:"불",r:"bul",zh:"火",en:"fire",cat:"nature",topik:"1"},
+  {w:"산",r:"san",zh:"山",en:"mountain",cat:"nature",topik:"1"},
+  {w:"강",r:"gang",zh:"江河",en:"river",cat:"nature",topik:"1"},
+  {w:"바다",r:"bada",zh:"海",en:"sea",cat:"nature",topik:"1"},
+  {w:"꽃",r:"kkot",zh:"花",en:"flower",cat:"nature",topik:"1"},
+  {w:"나무",r:"namu",zh:"樹",en:"tree",cat:"nature",topik:"1"},
+  {w:"비",r:"bi",zh:"雨",en:"rain",cat:"nature",topik:"1"},
+  {w:"눈",r:"nun",zh:"雪/眼",en:"snow/eye",cat:"nature",topik:"1"},
+  {w:"바람",r:"baram",zh:"風",en:"wind",cat:"nature",topik:"1"},
+  {w:"개",r:"gae",zh:"狗",en:"dog",cat:"animals",topik:"1"},
+  {w:"고양이",r:"goyangi",zh:"貓",en:"cat",cat:"animals",topik:"1"},
+  {w:"물고기",r:"mulgogi",zh:"魚",en:"fish",cat:"animals",topik:"1"},
+  {w:"새",r:"sae",zh:"鳥",en:"bird",cat:"animals",topik:"1"},
+  {w:"먹다",r:"meokda",zh:"吃",en:"to eat",cat:"verbs",topik:"1"},
+  {w:"마시다",r:"masida",zh:"喝",en:"to drink",cat:"verbs",topik:"1"},
+  {w:"보다",r:"boda",zh:"看",en:"to see",cat:"verbs",topik:"1"},
+  {w:"듣다",r:"deutda",zh:"聽",en:"to listen",cat:"verbs",topik:"1"},
+  {w:"말하다",r:"malhada",zh:"說話",en:"to speak",cat:"verbs",topik:"1"},
+  {w:"쓰다",r:"sseuda",zh:"寫",en:"to write",cat:"verbs",topik:"1"},
+  {w:"읽다",r:"ikda",zh:"讀",en:"to read",cat:"verbs",topik:"1"},
+  {w:"가다",r:"gada",zh:"去",en:"to go",cat:"verbs",topik:"1"},
+  {w:"오다",r:"oda",zh:"來",en:"to come",cat:"verbs",topik:"1"},
+  {w:"사다",r:"sada",zh:"買",en:"to buy",cat:"verbs",topik:"1"},
+  {w:"자다",r:"jada",zh:"睡覺",en:"to sleep",cat:"verbs",topik:"1"},
+  {w:"크다",r:"keuda",zh:"大",en:"big",cat:"adjectives",topik:"1"},
+  {w:"작다",r:"jakda",zh:"小",en:"small",cat:"adjectives",topik:"1"},
+  {w:"좋다",r:"jota",zh:"好",en:"good",cat:"adjectives",topik:"1"},
+  {w:"나쁘다",r:"nappeuda",zh:"壞",en:"bad",cat:"adjectives",topik:"1"},
+  {w:"덥다",r:"deobda",zh:"熱",en:"hot",cat:"adjectives",topik:"1"},
+  {w:"춥다",r:"chubda",zh:"冷",en:"cold",cat:"adjectives",topik:"1"},
+  {w:"어렵다",r:"eoryeopda",zh:"難",en:"difficult",cat:"adjectives",topik:"1"},
+  {w:"재미있다",r:"jaemiitda",zh:"有趣",en:"fun/interesting",cat:"adjectives",topik:"1"},
+  {w:"사람",r:"saram",zh:"人",en:"person",cat:"people",topik:"1"},
+  {w:"아이",r:"ai",zh:"孩子",en:"child",cat:"people",topik:"1"},
+  {w:"아버지",r:"abeoji",zh:"父親",en:"father",cat:"people",topik:"1"},
+  {w:"어머니",r:"eomeoni",zh:"母親",en:"mother",cat:"people",topik:"1"},
+  {w:"친구",r:"chingu",zh:"朋友",en:"friend",cat:"people",topik:"1"},
+  {w:"선생님",r:"seonsaengnim",zh:"老師",en:"teacher",cat:"people",topik:"1"},
+  {w:"학생",r:"haksaeng",zh:"學生",en:"student",cat:"people",topik:"1"},
+  {w:"집",r:"jip",zh:"家",en:"home",cat:"places",topik:"1"},
+  {w:"학교",r:"hakgyo",zh:"學校",en:"school",cat:"places",topik:"1"},
+  {w:"병원",r:"byeongwon",zh:"醫院",en:"hospital",cat:"places",topik:"1"},
+  {w:"역",r:"yeok",zh:"車站",en:"station",cat:"places",topik:"1"},
+  {w:"밥",r:"bap",zh:"飯",en:"rice/meal",cat:"food",topik:"1"},
+  {w:"고기",r:"gogi",zh:"肉",en:"meat",cat:"food",topik:"1"},
+  {w:"채소",r:"chaeso",zh:"蔬菜",en:"vegetables",cat:"food",topik:"1"},
+  {w:"차",r:"cha",zh:"茶",en:"tea",cat:"food",topik:"1"},
+  {w:"눈",r:"nun",zh:"眼睛",en:"eye",cat:"body",topik:"1"},
+  {w:"귀",r:"gwi",zh:"耳朵",en:"ear",cat:"body",topik:"1"},
+  {w:"입",r:"ip",zh:"嘴巴",en:"mouth",cat:"body",topik:"1"},
+  {w:"손",r:"son",zh:"手",en:"hand",cat:"body",topik:"1"},
+  {w:"발",r:"bal",zh:"腳",en:"foot",cat:"body",topik:"1"},
+  {w:"머리",r:"meori",zh:"頭",en:"head",cat:"body",topik:"1"},
+  {w:"사랑",r:"sarang",zh:"愛",en:"love",cat:"feelings",topik:"1"},
+  {w:"행복",r:"haengbok",zh:"幸福",en:"happiness",cat:"feelings",topik:"2"},
+  {w:"꿈",r:"kkum",zh:"夢想",en:"dream",cat:"feelings",topik:"2"},
+  {w:"음악",r:"eumak",zh:"音樂",en:"music",cat:"arts",topik:"2"},
+  {w:"영화",r:"yeonghwa",zh:"電影",en:"movie",cat:"arts",topik:"2"},
+  {w:"여행",r:"yeohaeng",zh:"旅行",en:"travel",cat:"arts",topik:"2"},
+]};
+
+const PHRASES={
+jp:[
+  {jp:"おはようございます",rom:"Ohayou gozaimasu",zh:"早上好",en:"Good morning (formal)",cat:"greetings",note:"Use before noon"},
+  {jp:"こんにちは",rom:"Konnichiwa",zh:"你好",en:"Hello / Good afternoon",cat:"greetings",note:"Most universal greeting"},
+  {jp:"こんばんは",rom:"Konbanwa",zh:"晚上好",en:"Good evening",cat:"greetings",note:"After sunset"},
+  {jp:"はじめまして",rom:"Hajimemashite",zh:"初次見面",en:"Nice to meet you",cat:"greetings",note:"Always at first meeting"},
+  {jp:"よろしくお願いします",rom:"Yoroshiku onegaishimasu",zh:"請多關照",en:"Please treat me well",cat:"greetings",note:"Said after はじめまして"},
+  {jp:"お久しぶりです",rom:"Ohisashiburi desu",zh:"好久不見",en:"Long time no see",cat:"greetings",note:""},
+  {jp:"ありがとうございます",rom:"Arigatou gozaimasu",zh:"謝謝你",en:"Thank you (formal)",cat:"gratitude",note:""},
+  {jp:"すみません",rom:"Sumimasen",zh:"對不起/請問",en:"Excuse me / Sorry",cat:"gratitude",note:"Most versatile word — also gets attention"},
+  {jp:"大丈夫です",rom:"Daijoubu desu",zh:"沒關係",en:"It's okay",cat:"gratitude",note:""},
+  {jp:"これは何ですか",rom:"Kore wa nan desu ka",zh:"這是什麼",en:"What is this?",cat:"questions",note:""},
+  {jp:"いくらですか",rom:"Ikura desu ka",zh:"多少錢",en:"How much is it?",cat:"questions",note:"Essential for shopping"},
+  {jp:"どこですか",rom:"Doko desu ka",zh:"在哪裡",en:"Where is it?",cat:"questions",note:""},
+  {jp:"トイレはどこですか",rom:"Toire wa doko desu ka",zh:"廁所在哪裡",en:"Where is the toilet?",cat:"questions",note:"One of the most useful phrases ever"},
+  {jp:"もう一度言ってください",rom:"Mou ichido itte kudasai",zh:"請再說一遍",en:"Please say that again",cat:"questions",note:""},
+  {jp:"ゆっくり話してください",rom:"Yukkuri hanashite kudasai",zh:"請說慢一點",en:"Please speak slowly",cat:"questions",note:""},
+  {jp:"わかりません",rom:"Wakarimasen",zh:"我不明白",en:"I don't understand",cat:"questions",note:""},
+  {jp:"私の名前は〜です",rom:"Watashi no namae wa ~ desu",zh:"我的名字是〜",en:"My name is ~",cat:"self-intro",note:""},
+  {jp:"〜から来ました",rom:"~ kara kimashita",zh:"我從〜來",en:"I came from ~",cat:"self-intro",note:""},
+  {jp:"〜が好きです",rom:"~ ga suki desu",zh:"我喜歡〜",en:"I like ~",cat:"self-intro",note:"Very useful pattern"},
+  {jp:"〜をください",rom:"~ wo kudasai",zh:"請給我〜",en:"Please give me ~",cat:"shopping",note:"Core ordering pattern"},
+  {jp:"おすすめは何ですか",rom:"Osusume wa nan desu ka",zh:"有什麼推薦",en:"What do you recommend?",cat:"restaurant",note:""},
+  {jp:"お会計をお願いします",rom:"Okaikei wo onegaishimasu",zh:"埋單",en:"Check please",cat:"restaurant",note:""},
+  {jp:"頑張ってください",rom:"Ganbatte kudasai",zh:"加油",en:"Do your best!",cat:"social",note:"Cantonese 加油 is the equivalent"},
+  {jp:"そうですね",rom:"Sou desu ne",zh:"是啊",en:"That's right / I see",cat:"social",note:"Very common filler — shows you're listening"},
+  {jp:"なるほど",rom:"Naruhodo",zh:"原來如此",en:"I see / That makes sense",cat:"social",note:""},
+  {jp:"すごいですね",rom:"Sugoi desu ne",zh:"好厲害",en:"That's amazing!",cat:"social",note:""},
+  {jp:"助けてください",rom:"Tasukete kudasai",zh:"救命",en:"Please help me!",cat:"emergency",note:"Emergency"},
+  {jp:"救急車を呼んでください",rom:"Kyuukyuusha wo yonde kudasai",zh:"請叫救護車",en:"Please call an ambulance",cat:"emergency",note:""},
+],
+kr:[
+  {jp:"안녕하세요",rom:"Annyeonghaseyo",zh:"你好",en:"Hello (formal)",cat:"greetings",note:"Universal greeting"},
+  {jp:"안녕",rom:"Annyeong",zh:"嗨",en:"Hi (casual)",cat:"greetings",note:"With friends only"},
+  {jp:"처음 뵙겠습니다",rom:"Cheoeum boepgesseumnida",zh:"初次見面",en:"Nice to meet you (formal)",cat:"greetings",note:""},
+  {jp:"잘 부탁드립니다",rom:"Jal butakdeurimnida",zh:"請多關照",en:"Please take care of me",cat:"greetings",note:"After meeting someone"},
+  {jp:"오랜만이에요",rom:"Oraenmanieyo",zh:"好久不見",en:"Long time no see",cat:"greetings",note:""},
+  {jp:"감사합니다",rom:"Gamsahamnida",zh:"謝謝",en:"Thank you (formal)",cat:"gratitude",note:""},
+  {jp:"고마워요",rom:"Gomawoyo",zh:"謝謝",en:"Thank you (casual)",cat:"gratitude",note:""},
+  {jp:"죄송합니다",rom:"Joesonghamnida",zh:"非常抱歉",en:"I'm very sorry (formal)",cat:"gratitude",note:""},
+  {jp:"괜찮아요",rom:"Gwaenchanayo",zh:"沒關係",en:"It's okay",cat:"gratitude",note:""},
+  {jp:"이게 뭐예요?",rom:"Ige mwoyeyo?",zh:"這是什麼",en:"What is this?",cat:"questions",note:""},
+  {jp:"얼마예요?",rom:"Eolmayeyo?",zh:"多少錢",en:"How much is it?",cat:"questions",note:"Essential for shopping"},
+  {jp:"어디예요?",rom:"Eodiyeyo?",zh:"在哪裡",en:"Where is it?",cat:"questions",note:""},
+  {jp:"화장실이 어디예요?",rom:"Hwajangsiri eodiyeyo?",zh:"廁所在哪裡",en:"Where is the toilet?",cat:"questions",note:""},
+  {jp:"다시 말해 주세요",rom:"Dasi malhae juseyo",zh:"請再說一遍",en:"Please say that again",cat:"questions",note:""},
+  {jp:"천천히 말해 주세요",rom:"Cheoncheonhi malhae juseyo",zh:"請說慢一點",en:"Please speak slowly",cat:"questions",note:""},
+  {jp:"모르겠어요",rom:"Moreugesseoyo",zh:"我不明白",en:"I don't understand",cat:"questions",note:""},
+  {jp:"제 이름은 〜이에요",rom:"Je ireumeun ~ ieyo",zh:"我的名字是〜",en:"My name is ~",cat:"self-intro",note:""},
+  {jp:"〜에서 왔어요",rom:"~ eseo wasseoyo",zh:"我從〜來",en:"I came from ~",cat:"self-intro",note:""},
+  {jp:"〜을/를 좋아해요",rom:"~ eul/reul joahaeyo",zh:"我喜歡〜",en:"I like ~",cat:"self-intro",note:"Very useful pattern"},
+  {jp:"〜 주세요",rom:"~ juseyo",zh:"請給我〜",en:"Please give me ~",cat:"shopping",note:"Core ordering pattern"},
+  {jp:"추천해 주세요",rom:"Chucheonhae juseyo",zh:"請推薦",en:"Please recommend something",cat:"restaurant",note:""},
+  {jp:"계산해 주세요",rom:"Gyesanhae juseyo",zh:"請結帳",en:"Check please",cat:"restaurant",note:""},
+  {jp:"화이팅!",rom:"Hwaiting!",zh:"加油！",en:"Fighting! / You can do it!",cat:"social",note:"Korean version of 加油 — very common"},
+  {jp:"정말요?",rom:"Jeongmalyo?",zh:"真的嗎",en:"Really?",cat:"social",note:""},
+  {jp:"대박!",rom:"Daebak!",zh:"太棒了！",en:"Awesome! / No way!",cat:"social",note:"Very popular Korean expression"},
+  {jp:"맞아요",rom:"Majayo",zh:"對啊",en:"That's right",cat:"social",note:""},
+  {jp:"도와주세요",rom:"Dowajuseyo",zh:"請幫幫我",en:"Please help me",cat:"emergency",note:""},
+  {jp:"구급차를 불러주세요",rom:"Gugeupchareul bulleojuseyo",zh:"請叫救護車",en:"Please call an ambulance",cat:"emergency",note:""},
+]};
+
+// State
+let activeTab='cognates';
+let activeLangs={jp:true,kr:true,zh:true};
+let activeCat='';
+let quizState={lang:'jp',mode:'meaning',score:0,total:0,current:null,answered:false,pool:[]};
+
+function setTab(t){
+  activeTab=t;
+  activeCat='';
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase().includes(t.toLowerCase().replace('quiz','quiz'))));
+  const mc=document.getElementById('mainControls');
+  const lr=document.getElementById('langRow');
+  const cr=document.getElementById('cats');
+  if(t==='quiz'){
+    lr.style.display='none';cr.style.display='none';
+    document.getElementById('cnt').textContent='';
+    renderQuiz();return;
+  }
+  lr.style.display='flex';cr.style.display='flex';
+  buildCats();render();
+}
+
+function setLang(l){
+  activeLangs[l]=!activeLangs[l];
+  if(!activeLangs.jp&&!activeLangs.kr&&!activeLangs.zh)activeLangs[l]=true;
+  document.querySelectorAll('.lang-btn').forEach(b=>{
+    const bl=b.classList.contains('jp')?'jp':b.classList.contains('kr')?'kr':'zh';
+    b.classList.toggle('active',activeLangs[bl]);
+  });
+  activeCat='';buildCats();render();
+}
+
+function setCat(c){
+  activeCat=c;
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.toggle('active',b.textContent===(c||'All')));
+  render();
+}
+
+function speak(txt,lang){
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang=lang==='jp'?'ja-JP':lang==='kr'?'ko-KR':lang==='zh'?'zh-CN':'zh-HK';
+  u.rate=0.8;window.speechSynthesis.speak(u);
+}
+
+function buildCats(){
+  const row=document.getElementById('cats');
+  row.innerHTML='';
+  let cats=new Set();
+  if(activeTab==='cognates'){
+    if(activeLangs.jp)COGNATES.jp.forEach(d=>cats.add(d.cat));
+    if(activeLangs.kr)COGNATES.kr.forEach(d=>cats.add(d.cat));
+    if(activeLangs.zh)COGNATES.zh.forEach(d=>cats.add(d.cat));
+  } else if(activeTab==='words'){
+    if(activeLangs.jp)WORDS.jp.forEach(d=>cats.add(d.cat));
+    if(activeLangs.kr)WORDS.kr.forEach(d=>cats.add(d.cat));
+  } else if(activeTab==='phrases'){
+    if(activeLangs.jp)PHRASES.jp.forEach(d=>cats.add(d.cat));
+    if(activeLangs.kr)PHRASES.kr.forEach(d=>cats.add(d.cat));
+  }
+  const all=document.createElement('button');
+  all.className='cat-btn active';all.textContent='All';
+  all.onclick=()=>setCat('');row.appendChild(all);
+  [...cats].sort().forEach(c=>{
+    const b=document.createElement('button');
+    b.className='cat-btn';b.textContent=c;
+    b.onclick=()=>setCat(c);row.appendChild(b);
+  });
+}
+
+function render(){
+  const q=document.getElementById('q').value.toLowerCase();
+  let html='',total=0;
+
+  if(activeTab==='cognates'){
+    const langs=[['jp','🇯🇵','Japanese'],['kr','🇰🇷','Korean'],['zh','🇨🇳','Mandarin review']];
+    langs.forEach(([l,flag,name])=>{
+      if(!activeLangs[l])return;
+      const src=COGNATES[l]||[];
+      const items=src.filter(d=>{
+        const s=(d.zh+d.main+d.read+d.cant+d.en+(d.note||'')).toLowerCase();
+        return (!activeCat||d.cat===activeCat)&&(!q||s.includes(q));
+      });
+      if(!items.length)return;
+      total+=items.length;
+      html+=`<div style="padding:8px 16px 4px;font-size:12px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:0.06em;">${flag} ${name} cognates</div>`;
+      items.forEach(d=>{
+        const strClass=d.str==='strong'?'str-strong':d.str==='good'?'str-good':'str-okay';
+        const strLabel=d.str==='strong'?'Nearly identical':d.str==='good'?'Clearly recognizable':'Noticeable';
+        html+=`<div class="card ${l}">
+          <div class="badge-row" style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;">
+            <span class="cat-badge">${d.cat}</span>
+            <span class="lang-badge ${l}">${flag} ${l.toUpperCase()}</span>
+            <span class="${strClass}" style="font-size:11px;display:inline-flex;align-items:center;"><span class="str-dot"></span><span class="str-label">${strLabel}</span></span>
+          </div>
+          <div class="card-top">
+            <div style="flex:1">
+              <div class="main-word">${d.main}</div>
+              <div class="reading">${d.read}</div>
+              <div class="zh-line">🇹🇼 ${d.zh}</div>
+              <div class="eng">${d.en}</div>
+            </div>
+          </div>
+          <div class="cant-line">🇭🇰 Cant: ${d.cant} &nbsp;|&nbsp; 🇨🇳 Mand: ${d.mand}</div>
+          ${d.note?`<div class="sim">${d.note}</div>`:''}
+          <div class="spk-row">
+            <button class="spk-btn" onclick="speak('${d.zh}','${l}')">🔊 ${l==='jp'?'JP':l==='kr'?'KR':'ZH'}</button>
+            <button class="spk-btn" onclick="speak('${d.zh}','cant')">🔊 Cant</button>
+            <button class="spk-btn" onclick="speak('${d.zh}','zh')">🔊 Mand</button>
+          </div>
+        </div>`;
+      });
+    });
+  }
+
+  else if(activeTab==='words'){
+    const langs=[['jp','🇯🇵'],['kr','🇰🇷']];
+    langs.forEach(([l,flag])=>{
+      if(!activeLangs[l])return;
+      const src=WORDS[l]||[];
+      const items=src.filter(d=>{
+        const s=(d.w+d.r+d.zh+d.en).toLowerCase();
+        return (!activeCat||d.cat===activeCat)&&(!q||s.includes(q));
+      });
+      if(!items.length)return;
+      total+=items.length;
+      const levelKey=l==='jp'?'jlpt':'topik';
+      html+=`<div style="padding:8px 16px 4px;font-size:12px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:0.06em;">${flag} ${l==='jp'?'Japanese':'Korean'} core words</div>`;
+      items.forEach(d=>{
+        html+=`<div class="card ${l}">
+          <div class="card-top">
+            <div style="flex:1">
+              <span class="cat-badge">${d.cat}</span>
+              <span class="lang-badge ${l}" style="margin-left:4px">${d[levelKey]}</span>
+              <div class="main-word" style="margin-top:4px">${d.w}</div>
+              <div class="reading">${d.r}</div>
+              <div class="zh-line">🇹🇼 ${d.zh}</div>
+              <div class="eng">${d.en}</div>
+            </div>
+            <button class="spk-btn" onclick="speak('${d.w}','${l}')" style="margin-top:8px">🔊</button>
+          </div>
+        </div>`;
+      });
+    });
+  }
+
+  else if(activeTab==='phrases'){
+    const langs=[['jp','🇯🇵'],['kr','🇰🇷']];
+    langs.forEach(([l,flag])=>{
+      if(!activeLangs[l])return;
+      const src=PHRASES[l]||[];
+      const items=src.filter(d=>{
+        const s=(d.jp+d.rom+d.zh+d.en).toLowerCase();
+        return (!activeCat||d.cat===activeCat)&&(!q||s.includes(q));
+      });
+      if(!items.length)return;
+      total+=items.length;
+      html+=`<div style="padding:8px 16px 4px;font-size:12px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:0.06em;">${flag} ${l==='jp'?'Japanese':'Korean'} phrases</div>`;
+      items.forEach(d=>{
+        const safe=d.jp.replace(/'/g,"\\'");
+        html+=`<div class="card ${l}">
+          <div class="card-top">
+            <div style="flex:1">
+              <span class="cat-badge">${d.cat}</span>
+              <div class="phrase-jp" style="margin-top:6px">${d.jp}</div>
+              <div class="phrase-reading">${d.rom}</div>
+              <div class="phrase-zh">🇹🇼 ${d.zh}</div>
+              <div class="phrase-eng">${d.en}</div>
+              ${d.note?`<div class="phrase-note">${d.note}</div>`:''}
+            </div>
+            <button class="spk-btn" onclick="speak('${safe}','${l}')" style="margin-top:8px">🔊</button>
+          </div>
+        </div>`;
+      });
+    });
+  }
+
+  document.getElementById('cnt').textContent=total+' items';
+  document.getElementById('main').innerHTML=html||'<div class="empty"><p style="font-size:40px;margin-bottom:12px">🔍</p><p>No results found.</p></div>';
+}
+
+// ---- QUIZ ----
+function buildQuizPool(lang,mode){
+  let pool=[];
+  if(lang==='jp'){
+    WORDS.jp.forEach(d=>pool.push({question:mode==='meaning'?d.w:d.zh, answer:mode==='meaning'?d.zh:d.w, reading:d.r, lang:'jp', all:WORDS.jp}));
+  } else if(lang==='kr'){
+    WORDS.kr.forEach(d=>pool.push({question:mode==='meaning'?d.w:d.zh, answer:mode==='meaning'?d.zh:d.w, reading:d.r, lang:'kr', all:WORDS.kr}));
+  } else if(lang==='cog'){
+    [...COGNATES.jp,...COGNATES.kr].forEach(d=>pool.push({question:d.main, answer:d.en, reading:d.read, lang:d.main===COGNATES.jp.find(x=>x.main===d.main)?'jp':'kr', all:[...COGNATES.jp,...COGNATES.kr]}));
+  }
+  return pool.sort(()=>Math.random()-0.5);
+}
+
+function getWrongAnswers(correct, pool, mode){
+  const others=pool.filter(d=>d.answer!==correct).map(d=>d.answer);
+  const shuffled=others.sort(()=>Math.random()-0.5);
+  return shuffled.slice(0,3);
+}
+
+function renderQuiz(){
+  const q=quizState;
+  const langLabels={jp:'🇯🇵 Japanese',kr:'🇰🇷 Korean',cog:'🔗 Cognates'};
+  const modeLabels={meaning:'Word → Meaning',reverse:'Meaning → Word'};
+
+  let html=`<div class="quiz-wrap">
+    <div class="quiz-card">
+      <div style="font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">Language</div>
+      <div class="quiz-lang-sel">
+        ${Object.entries(langLabels).map(([k,v])=>`<button class="quiz-lang-btn${q.lang===k?' active':''}" onclick="setQuizLang('${k}')">${v}</button>`).join('')}
+      </div>
+      <div style="font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">Mode</div>
+      <div class="quiz-mode-sel">
+        ${Object.entries(modeLabels).map(([k,v])=>`<button class="quiz-mode-btn${q.mode===k?' active':''}" onclick="setQuizMode('${k}')">${v}</button>`).join('')}
+      </div>
+    </div>
+    <div class="quiz-stats">
+      <div class="stat-box"><div class="stat-num">${q.score}</div><div class="stat-label">Correct</div></div>
+      <div class="stat-box"><div class="stat-num">${q.total}</div><div class="stat-label">Total</div></div>
+      <div class="stat-box"><div class="stat-num">${q.total>0?Math.round(q.score/q.total*100):0}%</div><div class="stat-label">Score</div></div>
+    </div>`;
+
+  if(!q.current){
+    html+=`<div class="quiz-card" style="text-align:center;padding:30px">
+      <div style="font-size:40px;margin-bottom:12px">🧠</div>
+      <div style="font-size:18px;font-weight:500;margin-bottom:8px">Ready to practice?</div>
+      <div style="font-size:14px;color:#888;margin-bottom:20px">Test yourself on vocabulary and cognates</div>
+      <button class="next-btn" onclick="nextQuiz()">Start Quiz</button>
+    </div>`;
+  } else {
+    const c=q.current;
+    const hint=c.reading?`Reading: ${c.reading}`:'';
+    html+=`<div class="quiz-card">
+      <div style="font-size:12px;color:#888;text-align:center;margin-bottom:8px">${q.mode==='meaning'?'What does this mean?':'How do you write this?'}</div>
+      <div class="quiz-question">${c.question}</div>
+      ${hint?`<div class="quiz-hint">${hint}</div>`:''}
+      <div class="quiz-opts" id="opts">
+        ${c.options.map((o,i)=>`<button class="quiz-opt" id="opt${i}" onclick="answerQuiz('${o.replace(/'/g,"\\'")}',${i})">${o}</button>`).join('')}
+      </div>
+      ${q.answered?`<div class="quiz-result ${q.lastCorrect?'correct':'wrong'}">${q.lastCorrect?'✓ Correct!':'✗ The answer was: '+c.answer}</div>
+      <button class="next-btn" onclick="nextQuiz()">Next →</button>`:''}
+    </div>`;
+  }
+
+  html+='</div>';
+  document.getElementById('main').innerHTML=html;
+}
+
+function setQuizLang(l){quizState.lang=l;quizState.current=null;quizState.pool=[];renderQuiz();}
+function setQuizMode(m){quizState.mode=m;quizState.current=null;quizState.pool=[];renderQuiz();}
+
+function nextQuiz(){
+  const q=quizState;
+  if(!q.pool.length)q.pool=buildQuizPool(q.lang,q.mode);
+  if(!q.pool.length)return;
+  const item=q.pool.pop();
+  const wrongs=getWrongAnswers(item.answer,buildQuizPool(q.lang,q.mode),q.mode);
+  const options=[item.answer,...wrongs].sort(()=>Math.random()-0.5);
+  q.current={...item,options};
+  q.answered=false;
+  renderQuiz();
+}
+
+function answerQuiz(ans,idx){
+  if(quizState.answered)return;
+  quizState.answered=true;
+  quizState.total++;
+  const correct=ans===quizState.current.answer;
+  if(correct)quizState.score++;
+  quizState.lastCorrect=correct;
+  const opts=document.querySelectorAll('.quiz-opt');
+  opts.forEach((o,i)=>{
+    if(quizState.current.options[i]===quizState.current.answer)o.classList.add('correct');
+    else if(i===idx&&!correct)o.classList.add('wrong');
+    o.onclick=null;
+  });
+  const res=document.createElement('div');
+  res.className='quiz-result '+(correct?'correct':'wrong');
+  res.textContent=correct?'✓ Correct!':'✗ The answer was: '+quizState.current.answer;
+  const nb=document.createElement('button');
+  nb.className='next-btn';nb.style.marginTop='12px';nb.textContent='Next →';
+  nb.onclick=nextQuiz;
+  const card=document.querySelector('.quiz-card:last-child');
+  if(card){card.appendChild(res);card.appendChild(nb);}
+}
+
+buildCats();render();
+</script>
+</body>
+</html>
